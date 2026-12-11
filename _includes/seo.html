@@ -3,7 +3,7 @@
 {% assign page_url = page.url | prepend: site.url | replace: "/index.html", "/" %}
 {% comment %} share card: regenerate with tools/make_og_card.py and bump ?v=
 when it changes, so LinkedIn and friends drop their cached copy {% endcomment %}
-{% assign og_image = site.url | append: "/images/og-card.png?v=6" %}
+{% assign og_image = site.url | append: "/images/og-card.png?v=7" %}
 {% capture og_image_alt %}{{ site.author.name }}, {{ site.author.jobtitle }}. {{ site.description }}{% endcapture %}
 
 <title>{{ seo_title }}</title>

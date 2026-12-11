@@ -1,6 +1,6 @@
 # Site
 title       : "Pengyu Zhang"
-description : "Machine learning that stays accurate as data drifts."
+description : "Multi-modal machine learning and recommender systems for dynamic real-world data."
 url         : "https://pengyu-zhang.github.io"
 baseurl     : ""   # explicit: otherwise jekyll-github-metadata fills it in and local production builds get a wrong prefix
 repository  : "pengyu-zhang/pengyu-zhang.github.io"
