@@ -19,7 +19,7 @@
       <span class="item">Graph neural networks</span><span class="sep">,</span>
       <span class="item">Contrastive learning</span><span class="sep">,</span>
       <span class="item">Entity linking and resolution</span><span class="sep">,</span>
-      <span class="item">Recommendation</span></p>
+      <span class="item">Recommender systems</span></p>
   <h3>Languages</h3>
   <p><span class="item">Chinese (native)</span><span class="sep">,</span>
       <span class="item">English (fluent, IELTS 7.0)</span><span class="sep">,</span>

@@ -9,7 +9,7 @@
 Time-aware multi-modal recommendation
 {: .pb-tag}
 
-Which modality matters for a purchase changes over time and differs from user to user, but most recommenders fuse text, images and audio with one global weighting. I route the modalities for each user based on their own interaction times, and use time-conditioned diffusion to filter out outdated edges. This beats the strongest baselines on three datasets. On one of them I gave the router noise instead of time, and its gain disappeared.
+Which modality matters changes over time and differs from user to user, but most recommenders fuse text, images and audio with one global weighting. I route the modalities for each user based on their own interaction times, and use time-conditioned diffusion to filter out outdated edges. This beats the strongest baselines on three datasets. On Amazon-Baby I gave the router noise instead of time, and its gain disappeared.
 
 <div class="paper-links">{% include paper-links.html id="timeroute" %}</div>
 </div>
@@ -39,7 +39,7 @@ Some entities have almost the same text and images, like Napoleon Bonaparte and 
 LLM-based entity disambiguation
 {: .pb-tag}
 
-Dual encoders force candidate retrieval and fine-grained selection into one embedding space, and need retraining whenever the knowledge base changes. With Fina Polat (lead), we split the two steps. A plain BM25 retriever finds the candidates, and an LLM picks one or says that none of them fits. Without training any retriever, this beats the best trained dual encoder on the ZELDA benchmark.
+Dual encoders force candidate retrieval and fine-grained selection into one embedding space, and need retraining whenever the knowledge base changes. In work led by Fina Polat, we split the two steps. A plain BM25 retriever finds the candidates, and an LLM picks one or abstains when none fits. Without training any retriever, this beats the best trained dual encoder on the ZELDA benchmark.
 
 <div class="paper-links">{% include paper-links.html id="select_dont_train" %}</div>
 </div>
@@ -54,7 +54,7 @@ Dual encoders force candidate retrieval and fine-grained selection into one embe
 Hybrid-reasoning LLMs
 {: .pb-tag}
 
-Hybrid models like Qwen3 can answer quickly or think step by step with the same weights, but how the two kinds of training data should be mixed had not been studied systematically. With Congfeng Cao (lead), we varied the data ratio and the training schedule on Qwen3-4B with math problems, and released the benchmark as Fusion Bench. More short-answer data lowers the accuracy of long-form reasoning, and interleaving the two kinds of data is the most robust schedule.
+Hybrid models like Qwen3 can answer quickly or think step by step with the same weights, but how the two kinds of training data should be mixed had not been studied systematically. In work led by Congfeng Cao, we varied the data ratio and the training schedule on Qwen3-4B with math problems, and released the benchmark as Fusion Bench. More short-answer data lowers the accuracy of long-form reasoning, and interleaving the two kinds of data is the most robust schedule.
 
 <div class="paper-links">{% include paper-links.html id="fusion_training" %}</div>
 </div>
@@ -69,7 +69,7 @@ Hybrid models like Qwen3 can answer quickly or think step by step with the same 
 Knowledge-graph data enrichment
 {: .pb-tag}
 
-Curated image sets leave out ambiguous pictures such as logos and symbols, because visual encoders turn them into noise. I collect all Wikipedia images of an entity, caption each one with a vision-language model and let an LLM fuse the captions into one text summary, so these pictures become useful evidence. Without any change to the models, link prediction improves on every dataset and model I tested, most on entities whose images are mainly logos or symbols.
+Curated image sets leave out ambiguous pictures such as logos and symbols, because visual encoders turn them into noise. I collect all Wikipedia images of an entity, caption each one with a vision-language model and let an LLM fuse the captions into one text summary, so these pictures become useful evidence. Nothing in the downstream models changes, and link prediction improves in every setting I tested, most for entities whose images are mainly logos or symbols.
 
 <div class="paper-links">{% include paper-links.html id="beyond_images" %}</div>
 </div>
@@ -84,7 +84,7 @@ Curated image sets leave out ambiguous pictures such as logos and symbols, becau
 Large-scale temporal link prediction
 {: .pb-tag}
 
-Existing software-mention data has no graph structure and no time axis. With Congfeng Cao (lead), we turned mentions from 1.5 million biomedical papers into a publication-software graph and framed software usage as temporal link prediction. A GraphSAGE model does better than feature-based baselines, and its accuracy drops as the gap between the training year and the test year grows.
+Existing software-mention data has no graph structure and no time axis. In work led by Congfeng Cao, we turned mentions from 1.5 million biomedical papers into a publication-software graph and framed software usage as temporal link prediction. A GraphSAGE model does better than feature-based baselines, and its accuracy drops as the gap between the training year and the test year grows.
 
 <div class="paper-links">{% include paper-links.html id="graph_tempcz" %}</div>
 </div>
@@ -99,7 +99,7 @@ Existing software-mention data has no graph structure and no time axis. With Con
 LLMs for data challenges in graphs
 {: .pb-tag}
 
-Real graph data often has missing parts, is imbalanced, comes from different domains and keeps changing, and most existing methods handle one of these problems for one task. With Mengran Li (lead), we organised more than 380 papers around these four data challenges, first the traditional methods and then where large language models help, and keep the literature list open on GitHub. My part was the section on graphs that change over time, which is closest to my own work.
+Real graph data often has missing parts, is imbalanced, comes from different domains and keeps changing, and most existing methods handle one of these problems for one task. In work led by Mengran Li, we organised more than 380 papers around these four data challenges, first the traditional methods and then where large language models help, and keep the literature list open on GitHub. My part was the section on graphs that change over time, which is closest to my own work.
 
 <div class="paper-links">{% include paper-links.html id="graph_learning_challenges" %}</div>
 </div>
@@ -114,7 +114,7 @@ Real graph data often has missing parts, is imbalanced, comes from different dom
 Entity linking for social media analysis
 {: .pb-tag}
 
-Network analysis of tweets depends on which entities a linker extracts, and for short, messy text there is no ground truth to choose a linker. With James Nevin (lead), we ran two established linkers at several thresholds over 21 million tweets, and the linking pipeline was my part. The two linkers agree on fewer than half of the entities, and the networks change in shape and even in their top entities. So we suggest reporting results across several linkers.
+Network analysis of tweets depends on which entities a linker extracts, and for short, messy text there is no ground truth to choose a linker. In work led by James Nevin, we ran two established linkers at several thresholds over 21 million tweets, and the linking pipeline was my part. The two linkers agree on fewer than half of the entities, and the networks change in shape and even in their top entities. So we suggest reporting results across several linkers.
 
 <div class="paper-links">{% include paper-links.html id="understanding_el" %}</div>
 </div>
@@ -189,7 +189,7 @@ Research offices spend a lot of manual effort separating authors who share a nam
 Author name disambiguation at scale
 {: .pb-tag}
 
-When authors share a name, their publication records get mixed up. With Xin Zheng (lead), we combined the text of each paper (fastText) with a graph of co-authors, organisations and venues (meta-path embeddings), then clustered the papers with DBSCAN, so the number of authors does not have to be set in advance. On AMiner WhoIsWho, about 205,000 papers, it beats all the baselines we compared, with balanced precision and recall.
+When authors share a name, their publication records get mixed up. In work led by Xin Zheng, we combined the text of each paper (fastText) with a graph of co-authors, organisations and venues (meta-path embeddings), then clustered the papers with DBSCAN, so the number of authors does not have to be set in advance. On AMiner WhoIsWho, about 205,000 papers, it beats all the baselines we compared, with balanced precision and recall.
 
 <div class="paper-links">{% include paper-links.html id="dual_channel" %}</div>
 </div>
@@ -204,7 +204,7 @@ When authors share a name, their publication records get mixed up. With Xin Zhen
 A ten-minute talk through my research
 {: .pb-tag}
 
-Similar entities are hard to tell apart, and it gets harder as the data changes. The deck first shows where models fail because of this. Then it goes through the signals I added to separate look-alike entities: time, the graph, how the graph changes and text descriptions of images. After that it covers recommendation and LLM pipelines, where the same idea is used again, and the questions that are still open.
+Similar entities are hard to tell apart, and it gets harder as the data changes. The deck starts with where models fail because of this, then goes through the signals I added to separate look-alike entities: time, the graph, how the graph changes and text descriptions of images. It ends with recommendation and LLM pipelines, where the same idea is used again, and the questions that are still open.
 
 <div class="paper-links"><a href="/pdf/Pengyu_Zhang_Research_Overview.pdf">Slides (PDF)</a></div>
 </div>
