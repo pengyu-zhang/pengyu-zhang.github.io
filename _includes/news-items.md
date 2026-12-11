@@ -4,6 +4,8 @@
 - *2026.07* *Time Imprint* is on arXiv.
 - *2026.07* Presented *Fusion Training for Mathematical Generalization in Large Language Models* at the **ACL 2026** Student Research Workshop in San Diego.
 - *2026.05* Presented *Beyond Images* at **ESWC 2026** in Dubrovnik.
+{: role="list"}
+
 <details class="news-more" markdown="1">
 <summary><span class="more-label">More</span><span class="less-label">Less</span></summary>
 
@@ -19,5 +21,6 @@
 - *2024.07* *CYCLE* was accepted at **CIKM 2024**.
 - *2024.07* *TIGER* was accepted at **ECAI 2024**.
 - *2022.09* Joined **INDElab** at the University of Amsterdam to start my PhD.
+{: role="list"}
 
 </details>

@@ -55,7 +55,9 @@
       window.syncThemeColor?.(scheme); // browser chrome: the pin, or back to the media split
     };
 
-    document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    /* The button is in the page twice (tab bar; profile card on small
+       screens) and CSS shows one of the two, so bind by class. */
+    const toggleScheme = () => {
       const next = (pinned() || osScheme()) === 'dark' ? 'light' : 'dark';
       const choice = next === osScheme() ? null : next;
       pin(choice);
@@ -63,7 +65,10 @@
         if (choice) localStorage.setItem('theme', choice);
         else localStorage.removeItem('theme');
       } catch (e) {}
-    });
+    };
+    for (const button of document.querySelectorAll('.theme-toggle')) {
+      button.addEventListener('click', toggleScheme);
+    }
 
     /* the choice was changed in another tab of this site (key null: storage cleared) */
     window.addEventListener('storage', (e) => {
@@ -216,6 +221,23 @@
     return pageCache.get(pathname);
   }
 
+  /* Keyboard focus after a swap. When the element that has focus is part of
+     the content being replaced (a link in the text that leads to another
+     page of the site, or Back/Forward with focus in the content), it is
+     removed with it and focus would fall back to the top of the document,
+     before the skip link. It goes to the content column instead, so the next
+     Tab continues from the new page. <main> is made focusable only for that
+     moment: a permanent tabindex would take focus on every mouse click in
+     the text. A click on a tab keeps focus on the tab (it is not part of the
+     swapped content), so nothing happens then. */
+  const main = document.getElementById('content');
+  function focusMain() {
+    if (!main) return;
+    main.setAttribute('tabindex', '-1');
+    main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
+    main.focus({ preventScroll: true });
+  }
+
   /* Monotonic token so a slow response can never clobber a newer navigation:
      rapid tab clicks race their fetches, and only the latest click owns the
      swap (the interface follows the user's most recent intent). */
@@ -230,7 +252,9 @@
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const next = doc.querySelector(CONTENT_SEL);
       if (!next) throw new Error(`content container missing in ${pathname}`);
+      const focusWasInContent = content.contains(document.activeElement);
       content.innerHTML = next.innerHTML;
+      if (focusWasInContent) focusMain();
       if (doc.title) document.title = doc.title;
       if (push) history.pushState({ pjax: true }, '', pathname);
       currentPath = pathname;
@@ -410,6 +434,18 @@
   }
   markNewestNews();
   document.addEventListener('pjax:content', markNewestNews);
+
+  /* News: the open list has its "Less" at the bottom (_theme.scss). When it
+     is closed from there, the summary jumps back up to the end of the six
+     newest items, which may be above the window: bring it back into view
+     (it stops below the tab bar, by its scroll margin). `toggle` does not
+     bubble, hence the capture phase; delegated, so it survives PJAX. */
+  document.addEventListener('toggle', (e) => {
+    const details = e.target;
+    if (details instanceof HTMLDetailsElement && details.matches('.news-more') && !details.open) {
+      details.querySelector('summary')?.scrollIntoView({ block: 'nearest' });
+    }
+  }, true);
 
   /* ==========================================================
      Back to top: appears after a screen of scrolling. When it

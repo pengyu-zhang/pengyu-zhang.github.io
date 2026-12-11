@@ -11,12 +11,17 @@ google_site_verification : JQYCJePiikBIF4LcbMaXLkBezeiUW19_boIRD7N5nms
 # GA4 measurement id; head.html emits the gtag snippet in production builds only
 google_analytics         : G-9PGZPE733E
 
-# Profile card and JSON-LD (read by author-profile.html and seo.html)
+# Profile card and JSON-LD (read by author-profile.html and seo.html).
+# The position is written here only: `jobtitle` goes to the share-card alt
+# text and the Person JSON-LD, `role` (one entry per line) and `employer` to
+# the lines under the name in the profile card, `location` to the line below.
 author:
   name          : "Pengyu Zhang"
   avatar        : "images/avatar.jpg"
   jobtitle      : "PhD Candidate in Computer Science"
+  role          : ["PhD Candidate", "Computer Science"]
   employer      : "University of Amsterdam"
+  location      : "Amsterdam, the Netherlands"
   email         : "p.y.zhang3@gmail.com"
   googlescholar : "https://scholar.google.com/citations?user=xH7mJ-0AAAAJ"
   github        : "pengyu-zhang"

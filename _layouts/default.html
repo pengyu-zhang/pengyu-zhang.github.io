@@ -30,13 +30,18 @@ few styles that differ per page; site.js keeps it current after PJAX swaps. {% e
       {% comment %} The footer lives inside the grid (row 2, content column) so
       the sticky profile column's containing block reaches the very bottom of
       the page — otherwise a footer below the grid shoves it up at full scroll. {% endcomment %}
+      {% comment %} "Last updated" is the newest last_modified_at of the four
+      pages (the date the content last changed), not the time of the build.
+      Two spans set apart by spacing, no typed separator. {% endcomment %}
+      {% assign updated = site.pages | map: "last_modified_at" | compact | sort | last %}
       <footer class="site-footer">
-        &copy; {{ site.time | date: "%Y" }} {{ site.author.name }} &middot; Last updated {{ site.time | date: "%B %Y" }}
+        <span>&copy; {{ site.time | date: "%Y" }} {{ site.author.name }}</span>
+        <span>Last updated {{ updated | date: "%B %Y" }}</span>
       </footer>
 
     </div>
 
-    <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" title="Back to top"><svg class="back-to-top__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top"><svg class="back-to-top__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
 
     {% comment %} PJAX swaps the content column in place; this polite live region
     announces the new page to screen readers, which otherwise hear nothing. {% endcomment %}

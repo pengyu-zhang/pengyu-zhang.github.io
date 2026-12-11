@@ -3,7 +3,7 @@
 <div class="paper-box">{% include tile-figure.html image="timeroute.png" alt="TimeRoute" width=1600 height=908 eager=true %}
 <div class="paper-box-text" markdown="1">
 
-**TimeRoute** ``Under review``
+**TimeRoute** ``Under review``{: .venue--pending}
 {: .pb-title}
 
 Time-aware multi-modal recommendation
@@ -18,7 +18,7 @@ Which modality matters for a purchase changes over time and differs from user to
 <div class="paper-box">{% include tile-figure.html image="time_imprint.png" alt="Time Imprint" width=1600 height=1094 %}
 <div class="paper-box-text" markdown="1">
 
-**Time Imprint** ``Under review``
+**Time Imprint** ``Under review``{: .venue--pending}
 {: .pb-title}
 
 Time as a modality for look-alike entities

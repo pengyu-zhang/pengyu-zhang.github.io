@@ -268,6 +268,12 @@ li > em:first-child {
   color: var(--accent);
 }
 
+/* "Under review" stands where a venue would, but it is a status, not a
+   venue: muted like the dates (`{: .venue--pending}` in the markdown) */
+.venue--pending {
+  color: var(--muted);
+}
+
 li > em:first-child {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -285,6 +291,12 @@ button:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* site.js moves focus to <main> after a PJAX swap that removed the focused
+   element. That is a place to continue from, not a control: no ring. */
+#content:focus {
+  outline: none;
 }
 
 /* Skip link: the first focusable element on every page, so keyboard users
@@ -389,18 +401,22 @@ summary:focus-visible {
   padding: 0 1.25em;
 }
 
-/* Soft scroll-edge fade over the top of the viewport: content scrolling up
-   dissolves into the page color as it approaches the floating tab bar,
-   instead of being sliced by a hard strip. Sits below the tab bar (z-index
-   25 < 30) so it only masks content, never the bar. */
+/* A strip in the page colour over the top of the viewport, exactly as tall
+   as the gap above the floating tab bar: what scrolls up ends at the bar's
+   top edge and never shows in the gap above it. Solid on purpose: a fade
+   let figures and photos show through above the bar, and a taller one
+   covered the top border of the profile card. Sits below the tab bar
+   (z-index 25 < 30) so it only masks content, never the bar. The one-column
+   height is set further down, with the fixed bar. Feed's style.css has the
+   same two rules. */
 body::after {
   content: "";
   position: fixed;
   inset-block-start: 0;
   inset-inline-start: 0;
   inset-inline-end: 0;
-  height: 2.2em;
-  background: linear-gradient(to bottom, var(--bg-page) 45%, transparent);
+  height: 1.5em;
+  background: var(--bg-page);
   z-index: 25;
   pointer-events: none;
 }
@@ -462,7 +478,28 @@ body::after {
 
   .layout__left {
     position: static;
+    /* the profile card lays itself out from the width it gets (the narrow
+       fallback of the one-column header, with the PROFILE CARD rules) */
+    container-type: inline-size;
   }
+
+  /* the fixed bar sits 0.75em from the top there: the strip covers that gap */
+  body::after {
+    height: 0.75em;
+  }
+}
+
+/* What the browser scrolls into view in the content column (keyboard focus,
+   a link target, the News summary after it closes) stops below the floating
+   bar instead of under it. A margin on the targets, not scroll-padding on
+   the page: the bar itself sits inside that padding, and focusing it would
+   make the page jump. The same two rules as in Feed's style.css. */
+.layout__center :where(a, button, summary, [tabindex], [id]) {
+  scroll-margin-block-start: 5.5em;
+}
+
+.tabbar :where(a, button) {
+  scroll-margin-block-start: 0;
 }
 
 /* ==========================================================================
@@ -537,11 +574,10 @@ body::after {
   box-shadow: var(--shadow-float);
 
   /* Frosted-glass material: content scrolls visibly under it. It lives on a
-     pseudo-element, NOT on the bar itself: backdrop-filter turns its element
-     into the containing block for fixed descendants, which would pin the
-     phone-mode floating theme toggle (below) to the bar instead of the
-     viewport. The bar is a stacking context, so z-index -1 keeps the glass
-     under the tabs but above the page. */
+     pseudo-element, not on the bar itself, so that the bar's own box stays
+     free of backdrop-filter (which would make it the containing block of any
+     fixed descendant). The bar is a stacking context, so z-index -1 keeps
+     the glass under the tabs but above the page. */
   &::before {
     content: "";
     position: absolute;
@@ -685,15 +721,14 @@ body::after {
 }
 
 /* Small screens (40em = 640px): five tabs plus the toggle do not fit one row.
-   The tabs get less padding, and the toggle leaves the bar for a floating
-   glass button in the bottom-right corner; the back-to-top button stacks
-   above it (same size, one gap apart). At the default text size all five
-   tabs fit one row down to 320 px; with a larger text size (browser or OS
-   setting) they wrap onto a second row instead of hiding behind a sideways
-   scroll, and the page's top margin follows the taller bar (site.js). */
+   The tabs get less padding, and the toggle leaves the bar: the one at the
+   top right of the profile card shows instead (the .theme-toggle rules
+   below). At the default text size all five tabs fit one row down to
+   320 px; with a larger text size (browser or OS setting) they wrap onto a
+   second row instead of hiding behind a sideways scroll, and the page's top
+   margin follows the taller bar (site.js). */
 @media (max-width: 40em) {
   .tabbar__tab { padding: 0.5em 0.55em; }
-  /* the floating toggle: with the .theme-toggle rule below */
 }
 
 /* Phones (30em = 480px): less padding everywhere, and the tabs shrink with
@@ -727,7 +762,11 @@ body::after {
   background: var(--ink);
 }
 
-/* theme toggle lives at the right end of the tab bar */
+/* Theme toggle: a plain icon button. It is in the page twice
+   (_includes/theme-toggle.html) and one of the two shows: the one at the
+   right end of the tab bar, or, on small screens (40em and less, where the
+   five tabs need the whole bar), the one at the top right of the profile
+   card. Nothing floats over the content. */
 .theme-toggle {
   flex: none;
   display: inline-flex;
@@ -748,55 +787,20 @@ body::after {
     background: var(--hover-bg);
   }
 
-  /* Small screens: the floating button in the bottom-right corner, the same
-     glass, border and shadow as the tab bar and the same size and corners as
-     back-to-top above it. Written here, after the declarations above, so
-     that it wins over them (as a separate rule earlier in the file it lost
-     its background, border and radius to this one). */
-  @media (max-width: 40em) {
-    position: fixed;
-    inset-inline-end: 1.5em;
-    inset-block-end: 1.5em;
-    z-index: 40;
-    width: 2.6em;
-    height: 2.6em;
-    min-width: 0;
-    min-height: 0;
-    padding: 0;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-float);
-
-    /* the hover tint alone would replace the glass and let the text under
-       the button through; the solid card colour is the feedback here */
-    &:hover {
-      background: var(--card-bg);
-    }
-
-    @media (prefers-reduced-transparency: reduce) {
-      background: var(--card-bg);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-
-    /* forced colours: an opaque face and a border in system colours */
-    @media (forced-colors: active) {
-      border-color: ButtonText;
-      background: Canvas;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-
-  /* Touch screens: at least 44 px, like the tabs (in the bar it is 42 px;
-     the floating button on small screens is 2.6em, already more) */
+  /* Touch screens: at least 44 px, like the tabs (it is 42 px otherwise) */
   @media (pointer: coarse) {
     min-inline-size: 44px;
     min-block-size: 44px;
   }
+}
+
+/* which of the two shows; its place in the card is set with the one-column
+   profile card below */
+.theme-toggle--card { display: none; }
+
+@media (max-width: 40em) {
+  .theme-toggle--bar { display: none; }
+  .theme-toggle--card { display: inline-flex; }
 }
 
 /* moon/sun as inline SVGs on currentColor */
@@ -942,65 +946,96 @@ body::after {
   }
 }
 
-/* One column, every page but Home: a compact header instead of the full
-   card (small photo beside name and role; CV button and icon-only links in
-   one row), so the page's own content starts on the first screen.
-   Home keeps the full card: there it is the introduction. */
+/* One column (58em and less): the card becomes a header, so that the page's
+   own content starts on the first screen. A small square photo beside the
+   name and the role; below a hairline, the CV button and the links.
+   - Every page but Home: the most compact form. One line of role, the CV
+     button and six icon-only links in one row.
+   - Home: it is the introduction there, so it keeps more: a larger photo,
+     the Chinese name on its own line, the location, a full-width CV button
+     and the links with their labels (the e-mail address on a row of its
+     own, the other five in as many columns as fit, at least two on a
+     phone).
+   The areas are named on the card, so each variant below only says where
+   things go. */
 @media (max-width: 58em) {
+  .profile-card {
+    display: grid;
+    grid-template-columns: 4.5em minmax(0, 1fr);
+    grid-template-areas:
+      "photo name"
+      "photo role"
+      "actions actions";
+    column-gap: 1em;
+    align-items: center;
+    padding: 1em var(--card-pad-x);
+    text-align: start;
+  }
+
+  .profile-card__avatar {
+    grid-area: photo;
+    align-self: start;
+    width: 4.5em;
+    height: 4.5em;
+    margin: 0;
+    border-radius: var(--radius-inner);
+    object-fit: cover;
+  }
+
+  .profile-card__name {
+    grid-area: name;
+    align-self: end;
+    margin: 0;
+    font-size: 1.25em;
+    /* not balanced: beside the toggle the column is narrow, and balancing
+       would break between the two words of the Latin name */
+    text-wrap: wrap;
+  }
+
+  .profile-card__name-zh {
+    display: inline;
+    margin-block: 0;
+    margin-inline: 0.4em 0;
+    font-size: 0.7em;
+  }
+
+  /* one line: "PhD Candidate, Computer Science, University of Amsterdam" */
+  .profile-card__role {
+    grid-area: role;
+    align-self: start;
+    margin: 0.2em 0 0;
+    font-size: 0.82em;
+
+    span { display: inline; }
+    span:not(:last-child)::after { content: ","; }
+  }
+
+  .profile-card__location { display: none; }
+
+  .profile-card__actions {
+    grid-area: actions;
+    margin-block-start: 0.8em;
+    padding-block-start: 0.8em;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .profile-card__links {
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    li { margin: 0; }
+  }
+
+  /* --- every page but Home --------------------------------------------- */
   :root:not([data-page="home"]) {
-    .profile-card {
-      display: grid;
-      grid-template-columns: 4.5em minmax(0, 1fr);
-      column-gap: 1em;
-      align-items: center;
-      padding: 1em var(--card-pad-x);
-      text-align: start;
-    }
-
-    .profile-card__avatar {
-      grid-row: 1 / span 2;
-      width: 4.5em;
-      height: 4.5em;
-      margin: 0;
-      border-radius: var(--radius-inner);
-      object-fit: cover;
-    }
-
-    .profile-card__name {
-      align-self: end;
-      margin: 0;
-      font-size: 1.25em;
-    }
-
-    .profile-card__name-zh {
-      display: inline;
-      margin-block: 0;
-      margin-inline: 0.4em 0;
-      font-size: 0.7em;
-    }
-
-    .profile-card__role {
-      align-self: start;
-      margin: 0.2em 0 0;
-      font-size: 0.82em;
-
-      span { display: inline; }
-      span + span::before { content: "\00B7\00A0"; }
-    }
-
-    .profile-card__location { display: none; }
-
     /* the CV button and the six icons share one row; at a large text size
        they wrap instead of running off the screen */
     .profile-card__actions {
-      grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.6em;
-      margin-block-start: 0.8em;
-      padding-block-start: 0.8em;
-      border-block-start: 1px solid var(--border);
     }
 
     .profile-card__cta {
@@ -1014,11 +1049,7 @@ body::after {
       flex: 1;
       flex-wrap: wrap;
       justify-content: flex-end;
-      margin: 0;
-      padding: 0;
-      border: 0;
 
-      li { margin: 0; }
       a { padding: 0.45em; }
 
       /* icons only; the labels stay for screen readers */
@@ -1033,6 +1064,116 @@ body::after {
       }
     }
   }
+
+  /* --- Home ------------------------------------------------------------ */
+  :root[data-page="home"] {
+    .profile-card {
+      grid-template-columns: 5.5em minmax(0, 1fr);
+      grid-template-areas:
+        "photo name"
+        "photo role"
+        "photo where"
+        "actions actions";
+    }
+
+    .profile-card__avatar {
+      width: 5.5em;
+      height: 5.5em;
+    }
+
+    .profile-card__name-zh {
+      display: block;
+      margin: 0.15em 0 0;
+    }
+
+    .profile-card__location {
+      display: block;
+      grid-area: where;
+      align-self: start;
+      margin: 0.15em 0 0;
+      font-size: 0.82em;
+    }
+
+    .profile-card__cta { text-align: center; }
+
+    /* the e-mail address is the longest label: a row of its own. The other
+       five share the columns that fit (8.5em is the widest of them,
+       "ResearchGate" with its icon), one column in a very narrow card. */
+    .profile-card__links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(8.5em, 1fr));
+      column-gap: 1em;
+      margin-block-start: 0.6em;
+
+      li:first-child { grid-column: 1 / -1; }
+    }
+  }
+}
+
+/* Small screens: the theme toggle takes a third column, at the top right of
+   the card. Only here: between 40em and 58em the toggle is still in the tab
+   bar, and an empty column would leave a blank strip at the right. */
+@media (max-width: 40em) {
+  .profile-card {
+    grid-template-columns: 4.5em minmax(0, 1fr) auto;
+    grid-template-areas:
+      "photo name toggle"
+      "photo role role"
+      "actions actions actions";
+  }
+
+  .theme-toggle--card {
+    grid-area: toggle;
+    /* it reaches down into the role's row (the role runs below it, to the
+       card's edge), so a button taller than one line of the name does not
+       push the name and the role apart */
+    grid-row-end: span 2;
+    align-self: start;
+    justify-self: end;
+    /* its icon, not its box, lines up with the card's content edge */
+    margin-block-start: -0.25em;
+    margin-inline-end: -0.5em;
+  }
+
+  :root[data-page="home"] .profile-card {
+    grid-template-columns: 5.5em minmax(0, 1fr) auto;
+    grid-template-areas:
+      "photo name toggle"
+      "photo role role"
+      "photo where where"
+      "actions actions actions";
+  }
+}
+
+/* A card too narrow for photo, name and toggle side by side (a 320 px phone,
+   or a large text size on a wider one; 20em of the card's own width): the
+   photo and the toggle share the first row and the text takes the full
+   width below, instead of a name set one word per line. After the rules
+   above and with the same selectors, so that it wins. It needs no JS and no
+   width guess: the card measures itself (.layout__left is the container). */
+@container (max-width: 20em) {
+  .profile-card,
+  :root[data-page="home"] .profile-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "photo toggle"
+      "name name"
+      "role role"
+      "actions actions";
+  }
+
+  :root[data-page="home"] .profile-card {
+    grid-template-areas:
+      "photo toggle"
+      "name name"
+      "role role"
+      "where where"
+      "actions actions";
+  }
+
+  .profile-card__avatar { justify-self: start; }
+  .profile-card__name { margin-block-start: 0.6em; }
+  .theme-toggle--card { grid-row-end: auto; }
 }
 
 /* ==========================================================================
@@ -1119,8 +1260,24 @@ body::after {
 
   .less-label { display: none; }
 
+  /* Open: the older items follow the six newest without a break, and the
+     summary ("Less") moves to the end of the list, where the reader is when
+     they have read it: bottom padding makes the room, the summary is placed
+     into it. The padding is one line of the summary (0.9em x 1.6), so "Less"
+     sits as far below the last item as "More" sits below the sixth; in em,
+     so it follows the text size. site.js scrolls the summary back into view
+     when the list is closed from down there. */
   &[open] {
-    summary { margin-block-end: 0.8em; }
+    position: relative;
+    margin-block-start: 0;
+    padding-block-end: 1.44em;
+
+    summary {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-start: 0;
+    }
+
     summary::after { transform: rotate(180deg); }
     .more-label { display: none; }
     .less-label { display: inline; }
@@ -1494,6 +1651,21 @@ body::after {
   text-align: center;
   font-size: 0.82em;
   color: var(--muted);
+  /* the two parts (copyright, last update) are set apart by a gap, not by a
+     typed separator; where one line is too narrow for both, each stays
+     whole on a line of its own, centred */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.5em;
+}
+
+/* One column: back-to-top floats over the content column there, so the page
+   ends with room for it and the footer's text stays clear of the button
+   (the button reaches 1.5em + 2.6em of its own size up from the bottom,
+   which is 5.5em in the footer's size). Feed's style.css has the same rule. */
+@media (max-width: 58em) {
+  .site-footer { padding-block-end: 6em; }
 }
 
 .back-to-top {
@@ -1543,11 +1715,4 @@ body::after {
 .back-to-top:active {
   transform: translateY(0) scale(0.92);
   transition: transform 100ms ease-out;
-}
-
-/* Small screens: the floating theme toggle owns the bottom-right corner, so
-   the back-to-top button stacks one gap above it (rule sits after the base
-   .back-to-top rule above so it wins at equal specificity). */
-@media (max-width: 40em) {
-  .back-to-top { inset-block-end: calc(1.5em + 2.6em + 0.6em); }
 }

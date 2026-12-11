@@ -14,15 +14,22 @@ the theme-toggle moon/sun. No icon fonts ship. {% endcomment %}
 
   <h1 class="profile-card__name">{{ author.name }} <span class="profile-card__name-zh" lang="zh-Hans">张鹏宇</span></h1>
 
-  {% comment %} three spans: stacked lines in the full card, one dotted line in the compact phone header {% endcomment %}
-  <p class="profile-card__role"><span>PhD Candidate</span> <span>Computer Science</span> <span>{{ author.employer }}</span></p>
+  {% comment %} shown on small screens only, at the top right of the card (the
+  tab bar has no room for it there); after the name, so that the name is read
+  first {% endcomment %}
+  {% include theme-toggle.html where="card" %}
 
-  <p class="profile-card__location"><svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Amsterdam, the Netherlands</p>
+  {% comment %} One span per line of _config.yml (author.role, then the
+  employer): stacked lines in the full card, one line with commas in the
+  one-column header. {% endcomment %}
+  <p class="profile-card__role">{% for line in author.role %}<span>{{ line }}</span> {% endfor %}<span>{{ author.employer }}</span></p>
+
+  <p class="profile-card__location"><svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> {{ author.location }}</p>
 
   <div class="profile-card__actions">
   <a class="profile-card__cta" href="/pdf/Pengyu_Zhang_CV.pdf">Download CV</a>
 
-  <ul class="profile-card__links">
+  <ul class="profile-card__links" role="list">
     <li><a href="mailto:{{ author.email }}"><svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> <span class="pc-label">{{ author.email }}</span></a></li>
     <li><a href="{{ author.googlescholar }}"><svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg> <span class="pc-label">Google Scholar</span></a></li>
     <li><a href="https://github.com/{{ author.github }}"><svg class="pc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg> <span class="pc-label">GitHub</span></a></li>
